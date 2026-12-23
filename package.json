@@ -1,0 +1,14 @@
+{
+  "name": "local-activity-widget",
+  "productName": "Local Activity",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "icons": "node scripts/generate-icons.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis"
+  }
+}
