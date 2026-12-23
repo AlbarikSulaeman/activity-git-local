@@ -1,6 +1,6 @@
 # Local Activity Widget Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Widget desktop Windows berbasis Electron yang menampilkan heatmap kontribusi 53 minggu dari commit repo Git lokal yang dipilih pengguna.
 
@@ -42,11 +42,11 @@
 - Consumes: tidak ada.
 - Produces: `CONFIG_VERSION = 1`; `normalizeConfig(raw) -> config`; `validateConfig(raw) -> { ok: true, value } | { ok: false, errors: string[] }`; `configFingerprint(config) -> string` (SHA-256 hex dari roots lowercase terurut, `authorMode`, emails lowercase terurut; mengabaikan `alwaysOnTop`, `launchAtLogin`, `windowBounds`).
 
-- [ ] **Step 1: Inisialisasi proyek**
+- [x] **Step 1: Inisialisasi proyek**
 
 Di `C:\kuliah\local-activity-widget`: `git init -b main`; buat `.gitignore` berisi `node_modules/`, `release/`, `*.log`; buat `package.json` dengan `"name": "local-activity-widget"`, `"productName": "Local Activity"`, `"version": "1.0.0"`, `"private": true`, `"main": "src/main/main.js"`, `"scripts": { "start": "electron .", "test": "node --test", "icons": "node scripts/generate-icons.js", "pack": "electron-builder --dir", "dist": "electron-builder --win nsis" }`; `README.md` sementara berisi judul dan "Dokumentasi lengkap menyusul."
 
-- [ ] **Step 2: Tulis test config yang gagal**
+- [x] **Step 2: Tulis test config yang gagal**
 
 `test/config.test.js`:
 ```js
@@ -100,16 +100,16 @@ test('fingerprint stabil terhadap urutan/case dan berubah saat folder, mode, ata
 });
 ```
 
-- [ ] **Step 3: Jalankan test untuk memastikan gagal**
+- [x] **Step 3: Jalankan test untuk memastikan gagal**
 
 Run: `npm test`
 Expected: FAIL karena `src/shared/config.js` belum ada.
 
-- [ ] **Step 4: Implementasi `src/shared/config.js`**
+- [x] **Step 4: Implementasi `src/shared/config.js`**
 
 Fungsi: `normalizeConfig` (root: trim, `path.normalize`, buang `\` di akhir kecuali root drive seperti `C:\`, dedupe case-insensitive; email: trim, lowercase, dedupe tanpa membuang format salah; `authorMode` hanya `'all'` atau default `'emails'`; boolean default true; bounds hanya `{x,y}` finite lalu `Math.round`), `validateConfig` (pesan error persis seperti test; email valid jika `/^[^\s@]+@[^\s@]+$/`; akumulasi semua error), `configFingerprint` dengan `node:crypto`.
 
-- [ ] **Step 5: Jalankan test dan commit**
+- [x] **Step 5: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS. Lalu:
 ```powershell
@@ -130,7 +130,7 @@ git commit -m "chore: scaffold project and config module"
   - `dates.js`: `localDateKey(date: Date) -> 'YYYY-MM-DD'` (getter lokal); `addDays(key, n) -> key`; `startOfWeek(key) -> key` (Minggu); `formatLongDateId(key) -> 'Rab, 23 Des 2026'`; `MONTH_LABELS_ID = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']`; `WEEKDAY_LABELS_ID = ['Min','Sen','Sel','Rab','Kam','Jum','Sab']`.
   - `heatmap.js`: `levelForCount(count, max) -> 0..4`; `buildCalendarView(daysByDate, todayKey) -> { today, startDate, endDate, total, max, weeks: 53, cells, monthLabels, weekdayLabels }`. `cells` berurutan kolom-major (kolom 0..52, baris 0..6 = Min..Sab), tiap sel `{ date, count, level, inFuture, isToday, column, row, tooltip }`. `monthLabels = [{ column, label }]`; `weekdayLabels = [{ row: 1, label: 'Sen' }, { row: 3, label: 'Rab' }, { row: 5, label: 'Jum' }]`.
 
-- [ ] **Step 1: Tulis test tanggal yang gagal**
+- [x] **Step 1: Tulis test tanggal yang gagal**
 
 `test/dates.test.js`:
 ```js
@@ -157,7 +157,7 @@ test('startOfWeek hari Minggu dan format tanggal Indonesia', () => {
 });
 ```
 
-- [ ] **Step 2: Tulis test heatmap yang gagal**
+- [x] **Step 2: Tulis test heatmap yang gagal**
 
 `test/heatmap.test.js`:
 ```js
@@ -202,15 +202,15 @@ test('tooltip dan label bulan Indonesia', () => {
 });
 ```
 
-- [ ] **Step 3: Jalankan test untuk memastikan gagal**
+- [x] **Step 3: Jalankan test untuk memastikan gagal**
 
 Run: `npm test` → FAIL karena modul belum ada.
 
-- [ ] **Step 4: Implementasi `dates.js` dan `heatmap.js`**
+- [x] **Step 4: Implementasi `dates.js` dan `heatmap.js`**
 
 Aritmetika tanggal memakai `Date.UTC` dari komponen `YYYY-MM-DD` (aman DST). `buildCalendarView`: `startDate = addDays(startOfWeek(todayKey), -52 * 7)`, `endDate = addDays(startOfWeek(todayKey), 6)`; total dan max hanya untuk tanggal `startDate..todayKey`; nilai hari non-finite/negatif dianggap 0; sel `> todayKey` dipaksa `count 0, level 0, tooltip ''`. Tooltip nol: `"{formatLongDateId(date)} · Tidak ada commit"`. `monthLabels`: kolom 0 memakai bulan `startDate`; setiap kolom lain diberi label bila salah satu tanggalnya tanggal 1, dengan bulan tanggal 1 tersebut.
 
-- [ ] **Step 5: Jalankan test dan commit**
+- [x] **Step 5: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS.
 ```powershell
@@ -229,7 +229,7 @@ git commit -m "feat: add calendar dates and heatmap view model"
 - Consumes: `localDateKey` dari `src/shared/dates.js`.
 - Produces: `parseGitLog(output) -> [{ hash, authorEmail, authorDate }]`; `filterCommits(commits, { authorMode, emails }) -> commits`; `countCommitsByDay(commits, dateKeyFn = localDateKey) -> Record<date, number>`. `authorDate` tetap string ISO dari Git; `dateKeyFn` menerima `Date`.
 
-- [ ] **Step 1: Tulis test yang gagal**
+- [x] **Step 1: Tulis test yang gagal**
 
 `test/gitlog.test.js`:
 ```js
@@ -267,15 +267,15 @@ test('countCommitsByDay dedupe per hash dan memakai tanggal lokal', () => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test untuk memastikan gagal**
+- [x] **Step 2: Jalankan test untuk memastikan gagal**
 
 Run: `npm test` → FAIL karena `src/shared/gitlog.js` belum ada.
 
-- [ ] **Step 3: Implementasi `src/shared/gitlog.js`**
+- [x] **Step 3: Implementasi `src/shared/gitlog.js`**
 
 `parseGitLog`: split `\x1e`, trim `\r\n` tiap record, split `\x1f` harus 3 bagian, hash cocok `/^[0-9a-f]{40}([0-9a-f]{24})?$/i`, `Date.parse(authorDate)` valid; lowercase hash/email. `countCommitsByDay`: `Set` hash untuk dedupe, abaikan tanggal invalid, panggil `dateKeyFn(new Date(authorDate))`, tambah 1.
 
-- [ ] **Step 4: Jalankan test dan commit**
+- [x] **Step 4: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS.
 ```powershell
@@ -297,7 +297,7 @@ git commit -m "feat: parse and aggregate local git log output"
   - `git.js`: `GIT_TIMEOUT_MS = 20000`; `checkGitAvailable({ execFileImpl } = {}) -> Promise<{ available, version }>`; `readRepoCommits(repoPath, { signal, timeoutMs = GIT_TIMEOUT_MS, execFileImpl } = {}) -> Promise<commit[]>`; `readGlobalEmails({ execFileImpl } = {}) -> Promise<string[]>`.
   - `test/helpers/git-fixture.js`: `runGit(cwd, args, { env } = {}) -> Promise<{ stdout, stderr }>`; `makeTempDir() -> Promise<string>`; `initRepo(repoPath, { email, name } = {}) -> Promise<repoPath>`; `commitFile(repoPath, { file, content, message, email, name, date } = {}) -> Promise<hash>`; `removeDir(dir) -> Promise<void>`.
 
-- [ ] **Step 1: Buat helper fixture Git**
+- [x] **Step 1: Buat helper fixture Git**
 
 `test/helpers/git-fixture.js`:
 ```js
@@ -340,7 +340,7 @@ function removeDir(dir) {
 module.exports = { runGit, makeTempDir, initRepo, commitFile, removeDir };
 ```
 
-- [ ] **Step 2: Tulis test discovery dan Git yang gagal**
+- [x] **Step 2: Tulis test discovery dan Git yang gagal**
 
 `test/discovery.test.js`:
 ```js
@@ -436,17 +436,17 @@ test('folder bukan repo ditolak dengan error', async (t) => {
 });
 ```
 
-- [ ] **Step 3: Jalankan test untuk memastikan gagal**
+- [x] **Step 3: Jalankan test untuk memastikan gagal**
 
 Run: `npm test` → FAIL karena `discovery.js` dan `git.js` belum ada.
 
-- [ ] **Step 4: Implementasi `discovery.js` dan `git.js`**
+- [x] **Step 4: Implementasi `discovery.js` dan `git.js`**
 
 `discoverRepos`: untuk tiap root, `walk(dir, depth)`; bila `fs.lstat(path.join(dir, '.git'))` ada (file atau folder) → tambahkan `path.resolve(dir)` dan berhenti; bila `depth === 6` berhenti; `readdir` dengan `withFileTypes`; lewati symlink, file, dan nama folder (lowercase) di `IGNORED_DIRS = new Set(['node_modules','vendor','dist','build','.next','.nuxt','target','venv','.venv','__pycache__'])`; error baca folder diabaikan; hasil di-dedupe lowercase dan diurutkan.
 
 `git.js`: `execFileImpl` default adalah `promisify(execFile)` (impl yang diinjeksi harus mengembalikan `Promise<{ stdout, stderr }>`). `checkGitAvailable` memanggil `git --version` (`timeout: 10000`, `windowsHide: true`, `encoding: 'utf8'`), gagal → `{ available: false, version: null }`. `readRepoCommits` memanggil `git -C <repoPath> log --no-merges --format=%H%x1f%ae%x1f%aI%x1e --encoding=UTF-8 --branches HEAD --` dengan `timeout`, `maxBuffer: 50 * 1024 * 1024`, `signal`, `windowsHide: true`; error yang stderr-nya memuat `unknown revision`, `bad default revision`, atau `does not have any commits` → `[]`; error karena abort diteruskan; error lain dilempar dengan pesan stderr. Hasil di-parse dengan `parseGitLog`. `readGlobalEmails` menjalankan `git config --global --get-all user.email`, split baris, trim, lowercase, dedupe; gagal → `[]`.
 
-- [ ] **Step 5: Jalankan test dan commit**
+- [x] **Step 5: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS.
 ```powershell
@@ -465,7 +465,7 @@ git commit -m "feat: discover git repos and read local commits"
 - Consumes: `discoverRepos`, `readRepoCommits`, `checkGitAvailable` (Task 4); `filterCommits`, `countCommitsByDay` (Task 3); `localDateKey`, `buildCalendarView` (Task 2); `configFingerprint` (Task 1).
 - Produces: `scanRepos(config, { discoverReposImpl, readRepoCommitsImpl, checkGitAvailableImpl, signal, now = new Date(), concurrency = 4 } = {}) -> Promise<{ version: 1, fingerprint, days, total, repoCount, failedRepos: [{ name, reason }], scannedAt, gitAvailable }>`.
 
-- [ ] **Step 1: Tulis test scanner yang gagal**
+- [x] **Step 1: Tulis test scanner yang gagal**
 
 `test/scanner.test.js`:
 ```js
@@ -550,15 +550,15 @@ test('integrasi nyata dengan repo Git sementara', async (t) => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test untuk memastikan gagal**
+- [x] **Step 2: Jalankan test untuk memastikan gagal**
 
 Run: `npm test` → FAIL karena `src/main/scanner.js` belum ada.
 
-- [ ] **Step 3: Implementasi `src/main/scanner.js`**
+- [x] **Step 3: Implementasi `src/main/scanner.js`**
 
 Cek `signal?.aborted` di awal (lempar Error `name = 'AbortError'`). Cek Git; bila tidak tersedia kembalikan hasil kosong dengan `gitAvailable: false`. Jalankan `discoverReposImpl(config.roots)`; worker pool berukuran `concurrency` mengambil indeks repo satu per satu, memanggil `readRepoCommitsImpl(repo, { signal })`; penolakan karena abort menghentikan seluruh scan, penolakan lain dicatat `{ name: path.basename(repo), reason: err.message }`; `repoCount` = jumlah repo yang berhasil. Setelah semua selesai, cek abort lagi, `filterCommits` seluruh commit, `countCommitsByDay`, hitung `total = buildCalendarView(days, localDateKey(now)).total`, urutkan `failedRepos` berdasarkan `name`, kembalikan objek hasil dengan `version: 1`.
 
-- [ ] **Step 4: Jalankan test dan commit**
+- [x] **Step 4: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS.
 ```powershell
@@ -577,7 +577,7 @@ git commit -m "feat: scan local repositories with bounded concurrency"
 - Consumes: `validateConfig`, `normalizeConfig` (Task 1).
 - Produces: `createStore(dataDir, { fsImpl } = {}) -> { dataDir, configPath, cachePath, readConfig(), writeConfig(config), readCache(), writeCache(result) }`. `readConfig` mengembalikan objek mentah atau `null`; `writeConfig` memvalidasi lalu menulis config ternormalisasi; `readCache` mengembalikan cache tervalidasi atau `null`; semua penulisan atomik lewat file `.tmp` lalu `rename`.
 
-- [ ] **Step 1: Tulis test store yang gagal**
+- [x] **Step 1: Tulis test store yang gagal**
 
 `test/store.test.js`:
 ```js
@@ -632,15 +632,15 @@ test('readCache menolak versi salah dan bentuk days tidak valid', async (t) => {
 });
 ```
 
-- [ ] **Step 2: Jalankan test untuk memastikan gagal**
+- [x] **Step 2: Jalankan test untuk memastikan gagal**
 
 Run: `npm test` → FAIL karena `src/main/store.js` belum ada.
 
-- [ ] **Step 3: Implementasi `src/main/store.js`**
+- [x] **Step 3: Implementasi `src/main/store.js`**
 
 `configPath = path.join(dataDir, 'config.json')`, `cachePath = path.join(dataDir, 'cache.json')`. `atomicWriteJson(filePath, value, fsImpl)`: `mkdir(dirname, { recursive: true })`, tulis `${filePath}.${process.pid}.${Date.now()}.tmp` dengan JSON 2 spasi + newline, lalu `rename` ke target; hapus file tmp bila gagal. `readConfig`: baca + `JSON.parse`, hanya objek non-array, selain itu `null`. `writeConfig`: `validateConfig`, lempar `Error(errors.join(' '))` bila gagal, tulis `validation.value`. `isValidCache`: `version === 1`, `fingerprint` string non-kosong, `days` objek biasa dengan semua nilai bilangan bulat >= 0, `total` >= 0, `repoCount` bilangan bulat >= 0, `failedRepos` array, `scannedAt` string, `gitAvailable` boolean. `readCache`: parse + `isValidCache` → objek atau `null`. `writeCache`: tulis hasil apa adanya.
 
-- [ ] **Step 4: Jalankan test dan commit**
+- [x] **Step 4: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS.
 ```powershell
@@ -662,7 +662,7 @@ git commit -m "feat: persist config and cache atomically"
   - `State = { config, needsSettings, scanning, pendingRescan, view, meta, error }`; `meta = { repoCount, failedRepos, scannedAt, gitAvailable } | null`. `config` selalu objek config ternormalisasi (tidak pernah null).
   - Git tidak tersedia ⇒ `error = 'Git tidak ditemukan. Pastikan Git terpasang dan ada di PATH.'`, `view = null`, `meta = null`, cache tidak ditulis.
 
-- [ ] **Step 1: Tulis test controller yang gagal**
+- [x] **Step 1: Tulis test controller yang gagal**
 
 `test/controller.test.js`:
 ```js
@@ -829,11 +829,11 @@ test('updatePrefs menyimpan preferensi tanpa menghapus tampilan atau memicu scan
 });
 ```
 
-- [ ] **Step 2: Jalankan test untuk memastikan gagal**
+- [x] **Step 2: Jalankan test untuk memastikan gagal**
 
 Run: `npm test` → FAIL karena `src/main/controller.js` belum ada.
 
-- [ ] **Step 3: Implementasi `src/main/controller.js`**
+- [x] **Step 3: Implementasi `src/main/controller.js`**
 
 Aturan implementasi:
 - `init()`: baca config mentah. Bila lolos `validateConfig`, pakai `value` dan `needsSettings = false`; selain itu panggil `await detectEmails()` (error → `[]`), bentuk default `normalizeConfig({ roots: defaultRoots, authorMode: 'emails', emails, alwaysOnTop: true, launchAtLogin: true, windowBounds: null })`, `needsSettings = !validateConfig(config).ok`; bila valid, langsung `await store.writeConfig(config)`; bila tidak valid, jangan tulis. Cache hanya dibaca bila config tersimpan valid; tampilkan hanya bila `cache.fingerprint === configFingerprint(config)`; isi `view` dengan `buildCalendarView(cache.days, localDateKey(now()))` dan `meta` dari cache. `scanning=false`, `pendingRescan=false`, `error=null`.
@@ -841,7 +841,7 @@ Aturan implementasi:
 - `saveConfig(raw)`: `validateConfig`; gagal → `{ ok:false, errors }`. Tulis config dulu (gagal → `{ ok:false, errors:['Gagal menyimpan pengaturan: ' + pesan] }`). Setelah tersimpan: naikkan `generation`, abort `activeAbort` bila ada, reset `scanning/pendingRescan/activeAbort/scanPromise`, set config baru, kosongkan `view/meta/error`, `needsSettings=false`, emit, mulai `startScan('config')` tanpa ditunggu, kembalikan `{ ok:true, state }`.
 - `refresh()` memanggil `startScan('manual')`. `updatePrefs(patch)` hanya menerima `alwaysOnTop`/`launchAtLogin` boolean, ubah config, `await store.writeConfig`, emit, tanpa scan. `setWindowBounds({x,y})` mengubah `windowBounds` (angka finite dibulatkan) dan menulis config tanpa emit. `getState()` mengembalikan salinan objek state (`config` boleh referensi config saat ini).
 
-- [ ] **Step 4: Jalankan test dan commit**
+- [x] **Step 4: Jalankan test dan commit**
 
 Run: `npm test` → semua PASS.
 ```powershell
@@ -866,7 +866,7 @@ git commit -m "feat: orchestrate scan lifecycle and settings invalidation"
 - Produces (`window-position.js`): `WIDGET_MARGIN = 24`; `defaultPosition(workArea, size, margin = 24) -> {x,y}`; `ensureVisible(saved, size, workAreas, primaryWorkArea) -> {x,y}` (pertahankan posisi bila beririsan minimal 80×60 px dengan salah satu workArea lalu clamp agar seluruh widget masuk; selain itu posisi default).
 - Konstanta: `WIDGET_SIZE = { width: 800, height: 250 }`; data dir `%APPDATA%\local-activity-widget`; app user model id `com.localactivity.widget`.
 
-- [ ] **Step 1: Pasang dependensi dan buat ikon**
+- [x] **Step 1: Pasang dependensi dan buat ikon**
 
 Run: `npm install --save-dev electron electron-builder` (versi stabil terbaru, tercatat di `package-lock.json`). Buat `scripts/generate-icons.js` (Node murni, `zlib.deflateSync`, tanpa dependensi): menggambar latar kotak membulat gelap `#0d1117` dengan pola grid sel hijau ala GitHub, lalu menulis:
 - `assets/icon.png` 256×256 (PNG RGBA),
@@ -874,7 +874,7 @@ Run: `npm install --save-dev electron electron-builder` (versi stabil terbaru, t
 - `assets/icon.ico` berisi 6 gambar PNG (16, 32, 48, 64, 128, 256 px) dengan header ICONDIR yang benar.
 Skrip memakai `assert` untuk memastikan file terbentuk. Jalankan `npm run icons`; verifikasi `assets/icon.png` diawali byte PNG `89 50 4E 47` dan `assets/icon.ico` diawali `00 00 01 00 06 00`.
 
-- [ ] **Step 2: Tulis test posisi window yang gagal**
+- [x] **Step 2: Tulis test posisi window yang gagal**
 
 `test/window-position.test.js`:
 ```js
@@ -903,11 +903,11 @@ test('posisi sebagian keluar layar di-clamp ke dalam area kerja', () => {
 });
 ```
 
-- [ ] **Step 3: Jalankan test untuk memastikan gagal, lalu implementasi `window-position.js`**
+- [x] **Step 3: Jalankan test untuk memastikan gagal, lalu implementasi `window-position.js`**
 
 Run: `npm test` → FAIL karena modul belum ada. Implementasi keempat fungsi/aturan di atas; lalu `npm test` → PASS.
 
-- [ ] **Step 4: Implementasi `src/main/main.js` dan `src/preload/preload.js`**
+- [x] **Step 4: Implementasi `src/main/main.js` dan `src/preload/preload.js`**
 
 `main.js`:
 - Sebelum `ready`: `app.setPath('userData', path.join(app.getPath('appData'), 'local-activity-widget'))`, `app.setAppUserModelId('com.localactivity.widget')`, `app.requestSingleInstanceLock()` (gagal → `app.quit()`).
@@ -922,7 +922,7 @@ Run: `npm test` → FAIL karena modul belum ada. Implementasi keempat fungsi/atu
 
 `preload.js`: `contextBridge.exposeInMainWorld('localActivity', { getState: () => ipcRenderer.invoke('activity:get-state'), refresh: () => ipcRenderer.invoke('activity:refresh'), hide: () => ipcRenderer.invoke('activity:hide'), onState: (callback) => { const listener = (_event, state) => callback(state); ipcRenderer.on('activity:state', listener); return () => ipcRenderer.removeListener('activity:state', listener); } })`.
 
-- [ ] **Step 5: Implementasi renderer widget (`index.html`, `styles.css`, `app.js`)**
+- [x] **Step 5: Implementasi renderer widget (`index.html`, `styles.css`, `app.js`)**
 
 HTML (`index.html`): `<meta charset="utf-8">`, CSP `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:`, tautan `styles.css`, `<script src="app.js" defer></script>`. Struktur: `<main id="app">` berisi `<section id="widget-view" class="card">` dengan:
 - header `.card-header`: `.title-area` (drag region, `-webkit-app-region: drag`) berisi eyebrow "LOCAL ACTIVITY", `#total-label`, `#meta-label`; `.actions` (`no-drag`) berisi `#refresh-btn`, `#settings-btn` (atribut `disabled` di task ini), `#close-btn` — masing-masing `<button type="button">` dengan ikon SVG inline dan `aria-label` Indonesia.
@@ -942,15 +942,15 @@ CSS (`styles.css`): `[hidden] { display: none !important; }`, `html, body { marg
 - Klik: `#refresh-btn` → `api.refresh()`; `#close-btn` → `api.hide()`.
 - Utilitas: `formatInt = new Intl.NumberFormat('id-ID')`.
 
-- [ ] **Step 6: Jalankan seluruh test**
+- [x] **Step 6: Jalankan seluruh test**
 
 Run: `npm test` → semua PASS (test baru window-position dan test lama).
 
-- [ ] **Step 7: Smoke test aplikasi**
+- [x] **Step 7: Smoke test aplikasi**
 
 Jalankan `npm start` di background, tunggu ±6 detik, lalu ambil tangkapan layar desktop dengan PowerShell (`System.Windows.Forms.Screen` + `System.Drawing.Graphics.CopyFromScreen`) ke file sementara dan periksa gambarnya. Expected: kartu gelap muncul di kanan bawah, total commit dan grid hijau terisi dari repo di `C:\kuliah`, tidak ada error di terminal. Bila desktop tidak tersedia, verifikasi lewat log proses bahwa window selesai dimuat tanpa exception. Hentikan proses aplikasi yang baru dijalankan saja.
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```powershell
 git add package.json package-lock.json scripts/generate-icons.js assets src/main/main.js src/preload/preload.js src/main/window-position.js src/renderer test/window-position.test.js
@@ -971,7 +971,7 @@ git commit -m "feat: add Electron widget shell and activity heatmap UI"
   - Preload tambahan: `pickFolder() -> Promise<string|null>`, `saveSettings(settings) -> Promise<{ok:true} | {ok:false, errors:string[]}>`, `setSettingsOpen(open: boolean) -> Promise<boolean>`.
   - IPC: `activity:pick-folder`, `activity:save-settings`, `activity:set-settings-open`.
 
-- [ ] **Step 1: Tambah test `placeSettingsAbove` yang gagal**
+- [x] **Step 1: Tambah test `placeSettingsAbove` yang gagal**
 
 Tambahkan di `test/window-position.test.js` (impor `placeSettingsAbove`):
 ```js
@@ -983,7 +983,7 @@ test('settings tumbuh ke atas dengan tepi bawah tetap, lalu clamp di atas', () =
 ```
 Run: `npm test` → FAIL karena `placeSettingsAbove` belum ada. Implementasi: `desiredY = widgetBounds.y + widgetBounds.height - settingsSize.height`, lalu `pos = ensureVisible({ x: widgetBounds.x, y: desiredY }, settingsSize, [workArea], workArea)`, kembalikan `{ x: pos.x, y: pos.y, ...settingsSize }`. Run `npm test` → PASS.
 
-- [ ] **Step 2: Tambah handler main process**
+- [x] **Step 2: Tambah handler main process**
 
 Di `src/main/main.js`:
 - Tambah `SETTINGS_SIZE = { width: 800, height: 560 }`, `settingsOpen = false`, `widgetBoundsBeforeSettings = null`.
@@ -992,11 +992,11 @@ Di `src/main/main.js`:
 - Handler `move`: abaikan sepenuhnya saat `settingsOpen` (posisi widget asli tidak berubah karena resize).
 - IPC (tetap cek pengirim): `activity:pick-folder` → `dialog.showOpenDialog(win, { title: 'Pilih folder yang dipantau', properties: ['openDirectory'] })`, kembalikan `filePaths[0]` atau `null`; `activity:set-settings-open` → validasi boolean lalu `enterSettings()`/`exitSettings()`, return `true`; `activity:save-settings` → bila payload bukan objek return `{ ok:false, errors:['Pengaturan tidak valid.'] }`, ambil hanya `{ roots, authorMode, emails, alwaysOnTop, launchAtLogin }`, panggil `await controller.saveConfig(payload)`; bila gagal kembalikan hasilnya; bila sukses `applyAlwaysOnTop(res.state.config.alwaysOnTop)`, `applyLaunchAtLogin(res.state.config.launchAtLogin)`, `rebuildTrayMenu()`, return `{ ok:true }`; error tak terduga → `{ ok:false, errors:['Gagal menyimpan pengaturan: ' + err.message] }`.
 
-- [ ] **Step 3: Tambah metode preload**
+- [x] **Step 3: Tambah metode preload**
 
 Tambahkan ke objek `localActivity`: `pickFolder: () => ipcRenderer.invoke('activity:pick-folder')`, `saveSettings: (settings) => ipcRenderer.invoke('activity:save-settings', settings)`, `setSettingsOpen: (open) => ipcRenderer.invoke('activity:set-settings-open', open)`.
 
-- [ ] **Step 4: Tambah UI settings di renderer**
+- [x] **Step 4: Tambah UI settings di renderer**
 
 `index.html`: hapus `disabled` dari `#settings-btn`; tambahkan setelah `#widget-view`:
 ```html
@@ -1048,11 +1048,11 @@ Tambahkan ke objek `localActivity`: `pickFolder: () => ipcRenderer.invoke('activ
 - `handleState(state)`: setelah `renderWidget`, bila `state.needsSettings && !settingsOpen` panggil `openSettings()`; bila `settingsOpen` perbarui `#cancel-settings-btn.disabled = Boolean(state.needsSettings)` (tanpa menimpa draft).
 - Klik gear tidak lagi di-disable; tombol close widget tetap memanggil `api.hide()`.
 
-- [ ] **Step 5: Jalankan seluruh test**
+- [x] **Step 5: Jalankan seluruh test**
 
 Run: `npm test` → semua PASS.
 
-- [ ] **Step 6: Smoke test settings end-to-end**
+- [x] **Step 6: Smoke test settings end-to-end**
 
 Jalankan aplikasi dengan `APPDATA` diarahkan ke folder sementara (agar config asli tidak tersentuh) dan `npm start -- --remote-debugging-port=9222` di background. Lewat CDP (`http://127.0.0.1:9222/json`, WebSocket, `Runtime.evaluate` + `Page.captureScreenshot`):
 1. Klik `#settings-btn`; pastikan `#settings-view` terlihat dan window settings tertangkap di screenshot.
@@ -1060,7 +1060,7 @@ Jalankan aplikasi dengan `APPDATA` diarahkan ke folder sementara (agar config as
 3. Klik `#settings-btn` lagi, klik `#cancel-settings-btn`; pastikan kembali ke widget tanpa error.
 Hentikan proses aplikasi dan hapus folder sementara. Bila CDP tidak tersedia, verifikasi dengan screenshot desktop dan catat hasilnya.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```powershell
 git add src/main/window-position.js test/window-position.test.js src/main/main.js src/preload/preload.js src/renderer
@@ -1078,7 +1078,7 @@ git commit -m "feat: add in-window settings for folders, authors, and preference
 - Consumes: seluruh aplikasi Task 1–9.
 - Produces: installer NSIS x64 dan folder `release/win-unpacked/`; dokumentasi penggunaan.
 
-- [ ] **Step 1: Tambah konfigurasi electron-builder**
+- [x] **Step 1: Tambah konfigurasi electron-builder**
 
 Di `package.json` tambahkan `"description": "Widget desktop aktivitas commit Git lokal ala GitHub"`, `"author": "Local Activity"`, dan:
 ```json
@@ -1100,11 +1100,11 @@ Di `package.json` tambahkan `"description": "Widget desktop aktivitas commit Git
 ```
 Run: `npm run pack` → harus menghasilkan `release/win-unpacked/Local Activity.exe` tanpa error. Bila electron-builder menolak `assets/icon.ico`, perbaiki generator ikon (ukuran/format ICO) dan ulangi sampai valid.
 
-- [ ] **Step 2: Lengkapi README.md**
+- [x] **Step 2: Lengkapi README.md**
 
 Ganti README sementara dengan dokumentasi berisi: deskripsi singkat dan fitur; kebutuhan (Windows 10/11 x64, Git di PATH; Node 24 + npm hanya untuk development); cara menjalankan (`npm install`, `npm start`); cara test (`npm test`); cara build (`npm run dist`, hasil di `release/`); cara memasang installer NSIS (per-user, tanpa admin) dan catatan auto-start (default aktif di aplikasi terpasang, bisa dimatikan di Settings/tray; di mode development toggle dinonaktifkan); cara memakai settings (tambah folder mana pun di drive mana pun, cari repo hingga 6 level, mode email vs semua penulis); aturan penghitungan commit (semua branch lokal + HEAD, tanpa merge, author date lokal, dedupe hash, email case-insensitive); lokasi data `%APPDATA%\local-activity-widget`; privasi (tanpa jaringan, Git hanya dibaca); struktur proyek singkat dan cara mengganti ikon (`npm run icons`).
 
-- [ ] **Step 3: Verifikasi lengkap**
+- [x] **Step 3: Verifikasi lengkap**
 
 1. `npm test` → semua test PASS.
 2. `npm run dist` → `release/Local Activity Setup 1.0.0.exe` dan `release/win-unpacked/Local Activity.exe` ada.
@@ -1118,7 +1118,7 @@ Ganti README sementara dengan dokumentasi berisi: deskripsi singkat dan fitur; k
 4. Jalankan `npm start` sekali lagi dengan `APPDATA` sementara untuk memastikan mode development tetap berjalan dan toggle auto-start nonaktif.
 5. `git status` bersih setelah commit.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```powershell
 git add package.json README.md

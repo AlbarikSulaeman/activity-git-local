@@ -2,6 +2,8 @@
   "name": "local-activity-widget",
   "productName": "Local Activity",
   "version": "1.0.0",
+  "description": "Widget desktop aktivitas commit Git lokal ala GitHub",
+  "author": "Local Activity",
   "private": true,
   "main": "src/main/main.js",
   "scripts": {
@@ -10,5 +12,41 @@
     "icons": "node scripts/generate-icons.js",
     "pack": "electron-builder --dir",
     "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.localactivity.widget",
+    "productName": "Local Activity",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    }
   }
 }
